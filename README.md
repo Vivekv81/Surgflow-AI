@@ -1,10 +1,10 @@
-<div align="center">
+﻿<div align="center">
 
 # Surgflow AI
 
 **AI-powered surgical workflow analysis for laparoscopic cholecystectomy**
 
-Upload a surgery video. Get a full phase-by-phase breakdown with timestamps, confidence scores, analytics and exportable reports — in seconds.
+Upload a surgery video. Get a full phase-by-phase breakdown with timestamps, confidence scores, analytics and exportable reports â€” in seconds.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-surgflowai.vercel.app-black?style=for-the-badge)](https://surgflowai.vercel.app)
 [![API Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-blue?style=for-the-badge)](https://surgflow-ai-api.onrender.com/docs)
@@ -18,7 +18,7 @@ Upload a surgery video. Get a full phase-by-phase breakdown with timestamps, con
 
 ## What it does
 
-Surgflow AI watches a laparoscopic cholecystectomy (gallbladder removal) video and automatically identifies which of the 7 surgical phases is happening at every moment — no manual annotation required.
+Surgflow AI watches a laparoscopic cholecystectomy (gallbladder removal) video and automatically identifies which of the 7 surgical phases is happening at every moment â€” no manual annotation required.
 
 | Phase | Name |
 |-------|------|
@@ -42,18 +42,18 @@ Surgflow AI watches a laparoscopic cholecystectomy (gallbladder removal) video a
 
 ```mermaid
 graph TB
-    subgraph Client["🖥️ Browser (Vercel)"]
+    subgraph Client["ðŸ–¥ï¸ Browser (Vercel)"]
         UI[Next.js Frontend]
     end
 
-    subgraph API["⚙️ Backend (Render)"]
+    subgraph API["âš™ï¸ Backend (Render)"]
         FE[FastAPI Server]
         BG[Background Worker]
         DB[(SQLite)]
         FS[File Storage]
     end
 
-    subgraph ML["🧠 ML Pipeline"]
+    subgraph ML["ðŸ§  ML Pipeline"]
         CV[OpenCV\nFrame Extraction]
         PP[Preprocessing\n224px crop + normalize]
         NN[ResNet-18\nPhase Head + Tool Head]
@@ -80,35 +80,35 @@ graph TB
 
 ```mermaid
 flowchart LR
-    A[📹 Upload Video\nMP4 · AVI · MOV · MKV] --> B[Validate & Probe\nOpenCV]
+    A[ðŸ“¹ Upload Video\nMP4 Â· AVI Â· MOV Â· MKV] --> B[Validate & Probe\nOpenCV]
     B --> C[Extract Frames\nevery 2s]
-    C --> D[Preprocess\nresize · normalize]
+    C --> D[Preprocess\nresize Â· normalize]
     D --> E[ResNet-18\nper-frame inference]
     E --> F[Temporal Smoothing\nViterbi decoder]
-    F --> G[Phase Segments\nstart · end · confidence]
-    G --> H[Dashboard\nTimeline · Analytics · Reports]
+    F --> G[Phase Segments\nstart Â· end Â· confidence]
+    G --> H[Dashboard\nTimeline Â· Analytics Â· Reports]
 ```
 
 ---
 
 ## Screenshots
 
-| Dashboard | Timeline | Analytics |
-|-----------|----------|-----------|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Analysis](docs/screenshots/analysis.png) | ![Analyze](docs/screenshots/analyze.png) |
+| Dashboard Overview | Analyze | Timeline |
+|---------------------|---------|----------|
+| ![Dashboard](docs/screenshots/dashboard-desktop.png) | ![Analyze](docs/screenshots/analyze.png) | ![Analysis](docs/screenshots/analysis.png) |
 
 ---
 
 ## Model Performance
 
-Trained on **3,192 frames from 30 surgical videos** (Cholec80 / CholecT50). Test splits are by video — no test frame is ever seen during training.
+Trained on **3,192 frames from 30 surgical videos** (Cholec80 / CholecT50). Test splits are by video â€” no test frame is ever seen during training.
 
 | Metric | Score |
 |--------|-------|
 | Test frame accuracy | 55% |
 | **Test + temporal smoothing** | **80.5%** |
 | Macro F1 | 0.60 |
-| Adjacent accuracy (±1 phase) | 90.2% |
+| Adjacent accuracy (Â±1 phase) | 90.2% |
 
 > Accuracy improves significantly with temporal smoothing (Viterbi decoding), which removes short spurious phase flips.
 
@@ -159,8 +159,8 @@ The app is split across two free-tier services:
 **Deploy in 3 steps:**
 
 1. Push to GitHub
-2. Connect repo to Render (Blueprint) → auto-detects `render.yaml`
-3. Connect repo to Vercel → set Root Directory to `frontend`, add `NEXT_PUBLIC_API_BASE_URL=<your render url>`
+2. Connect repo to Render (Blueprint) â†’ auto-detects `render.yaml`
+3. Connect repo to Vercel â†’ set Root Directory to `frontend`, add `NEXT_PUBLIC_API_BASE_URL=<your render url>`
 
 Full step-by-step in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
@@ -170,34 +170,34 @@ Full step-by-step in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ```
 surgflow-ai/
-├── backend/          # FastAPI service + ML inference
-│   ├── app/
-│   │   ├── api/      # REST endpoints
-│   │   ├── inference/# PyTorch engine
-│   │   ├── services/ # analysis pipeline
-│   │   ├── temporal/ # Viterbi smoothing
-│   │   └── reports/  # CSV + PDF export
-│   └── tests/
-├── frontend/         # Next.js dashboard
-│   └── src/
-│       ├── app/      # pages (overview, analyze, timeline, analytics, reports)
-│       └── components/
-├── ml/               # model definition, training, evaluation
-│   ├── models/
-│   ├── training/
-│   └── checkpoints/  # trained model weights
-├── docs/             # architecture, ML protocol, deployment guide
-├── scripts/          # smoke test, dataset downloader
-├── Dockerfile
-└── render.yaml
+â”œâ”€â”€ backend/          # FastAPI service + ML inference
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ api/      # REST endpoints
+â”‚   â”‚   â”œâ”€â”€ inference/# PyTorch engine
+â”‚   â”‚   â”œâ”€â”€ services/ # analysis pipeline
+â”‚   â”‚   â”œâ”€â”€ temporal/ # Viterbi smoothing
+â”‚   â”‚   â””â”€â”€ reports/  # CSV + PDF export
+â”‚   â””â”€â”€ tests/
+â”œâ”€â”€ frontend/         # Next.js dashboard
+â”‚   â””â”€â”€ src/
+â”‚       â”œâ”€â”€ app/      # pages (overview, analyze, timeline, analytics, reports)
+â”‚       â””â”€â”€ components/
+â”œâ”€â”€ ml/               # model definition, training, evaluation
+â”‚   â”œâ”€â”€ models/
+â”‚   â”œâ”€â”€ training/
+â”‚   â””â”€â”€ checkpoints/  # trained model weights
+â”œâ”€â”€ docs/             # architecture, ML protocol, deployment guide
+â”œâ”€â”€ scripts/          # smoke test, dataset downloader
+â”œâ”€â”€ Dockerfile
+â””â”€â”€ render.yaml
 ```
 
 ---
 
 ## Limitations
 
-- Model trained on a ~3k-frame subset — not full Cholec80. Per-phase recall for packaging (P5) is weak.
-- CPU-only inference. A 30-minute video takes roughly 30–60 seconds to process.
+- Model trained on a ~3k-frame subset â€” not full Cholec80. Per-phase recall for packaging (P5) is weak.
+- CPU-only inference. A 30-minute video takes roughly 30â€“60 seconds to process.
 - No authentication. Do not upload real patient data.
 - Render free tier sleeps after 15 min idle; first request after sleep takes ~30s.
 - Not clinically validated. No HIPAA/GDPR claim.
@@ -206,9 +206,9 @@ surgflow-ai/
 
 ## References
 
-- Twinanda et al., *EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic Videos*, IEEE TMI 2017 — [arxiv](https://arxiv.org/abs/1602.03012)
-- CAMMA Cholec80 dataset — [camma.unistra.fr](https://camma.unistra.fr/datasets/)
-- CholecT50 — [github.com/CAMMA-public/cholect50](https://github.com/CAMMA-public/cholect50)
+- Twinanda et al., *EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic Videos*, IEEE TMI 2017 â€” [arxiv](https://arxiv.org/abs/1602.03012)
+- CAMMA Cholec80 dataset â€” [camma.unistra.fr](https://camma.unistra.fr/datasets/)
+- CholecT50 â€” [github.com/CAMMA-public/cholect50](https://github.com/CAMMA-public/cholect50)
 
 ---
 
