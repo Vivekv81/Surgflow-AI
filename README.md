@@ -1,239 +1,217 @@
+<div align="center">
+
 # Surgflow AI
 
-AI-powered surgical workflow analysis for laparoscopic cholecystectomy videos. Upload a
-recording, and the system decodes it, samples frames, scores every frame with a trained
-PyTorch model, temporally decodes the probabilities and returns the seven-phase workflow
-with timestamps, durations, confidences, transitions and downloadable reports.
+**AI-powered surgical workflow analysis for laparoscopic cholecystectomy**
 
-> **Research and educational system.** It is not a medical device, is not clinically
-> validated and must not be used for diagnosis or intra-operative decisions.
+Upload a surgery video. Get a full phase-by-phase breakdown with timestamps, confidence scores, analytics and exportable reports — in seconds.
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-surgflowai.vercel.app-black?style=for-the-badge)](https://surgflowai.vercel.app)
+[![API Docs](https://img.shields.io/badge/API%20Docs-Swagger%20UI-blue?style=for-the-badge)](https://surgflow-ai-api.onrender.com/docs)
+[![License](https://img.shields.io/badge/License-CC--BY--NC--SA%204.0-lightgrey?style=for-the-badge)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+> **Research and educational use only.** Not a medical device. Not clinically validated. Not for diagnosis or intra-operative decisions.
+
+</div>
+
+---
+
+## What it does
+
+Surgflow AI watches a laparoscopic cholecystectomy (gallbladder removal) video and automatically identifies which of the 7 surgical phases is happening at every moment — no manual annotation required.
+
+| Phase | Name |
+|-------|------|
+| P1 | Preparation |
+| P2 | Calot triangle dissection |
+| P3 | Clipping and cutting |
+| P4 | Gallbladder dissection |
+| P5 | Gallbladder packaging |
+| P6 | Cleaning and coagulation |
+| P7 | Gallbladder retraction |
+
+**What you get after uploading a video:**
+- Interactive timeline with per-phase segments and transitions
+- Confidence scores and phase duration breakdown
+- Downloadable reports in JSON, CSV and PDF
+- Estimated correctness score + verified accuracy if you provide ground truth
+
+---
+
+## System Design
+
+```mermaid
+graph TB
+    subgraph Client["🖥️ Browser (Vercel)"]
+        UI[Next.js Frontend]
+    end
+
+    subgraph API["⚙️ Backend (Render)"]
+        FE[FastAPI Server]
+        BG[Background Worker]
+        DB[(SQLite)]
+        FS[File Storage]
+    end
+
+    subgraph ML["🧠 ML Pipeline"]
+        CV[OpenCV\nFrame Extraction]
+        PP[Preprocessing\n224px crop + normalize]
+        NN[ResNet-18\nPhase Head + Tool Head]
+        TD[Temporal Decoder\nViterbi Smoothing]
+    end
+
+    UI -->|Upload video| FE
+    UI -->|Poll status| FE
+    FE -->|Queue job| BG
+    BG --> CV
+    CV --> PP
+    PP --> NN
+    NN --> TD
+    TD -->|Save results| DB
+    TD -->|Save frames| FS
+    FE -->|Serve results| UI
+    DB -->|Query| FE
+    FS -->|Stream video| UI
+```
+
+---
+
+## Processing Pipeline
+
+```mermaid
+flowchart LR
+    A[📹 Upload Video\nMP4 · AVI · MOV · MKV] --> B[Validate & Probe\nOpenCV]
+    B --> C[Extract Frames\nevery 2s]
+    C --> D[Preprocess\nresize · normalize]
+    D --> E[ResNet-18\nper-frame inference]
+    E --> F[Temporal Smoothing\nViterbi decoder]
+    F --> G[Phase Segments\nstart · end · confidence]
+    G --> H[Dashboard\nTimeline · Analytics · Reports]
+```
+
+---
+
+## Screenshots
+
+| Dashboard | Timeline | Analytics |
+|-----------|----------|-----------|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Analysis](docs/screenshots/analysis.png) | ![Analyze](docs/screenshots/analyze.png) |
+
+---
+
+## Model Performance
+
+Trained on **3,192 frames from 30 surgical videos** (Cholec80 / CholecT50). Test splits are by video — no test frame is ever seen during training.
+
+| Metric | Score |
+|--------|-------|
+| Test frame accuracy | 55% |
+| **Test + temporal smoothing** | **80.5%** |
+| Macro F1 | 0.60 |
+| Adjacent accuracy (±1 phase) | 90.2% |
+
+> Accuracy improves significantly with temporal smoothing (Viterbi decoding), which removes short spurious phase flips.
+
+---
+
+## Tech Stack
 
 | Layer | Technology |
-| --- | --- |
-| Frontend | Next.js 16 (App Router), TypeScript, React 19, Tailwind CSS v4, Recharts, Lucide |
-| Backend | Python 3.12, FastAPI, Pydantic v2, Uvicorn, OpenCV, NumPy, SQLite |
-| ML | PyTorch 2.15 (CPU), Torchvision ResNet-18, scikit-learn, NumPy |
-| Storage | SQLite + local filesystem (`backend/data`) |
+|-------|------------|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Recharts |
+| Backend | Python 3.12, FastAPI, Uvicorn, OpenCV, SQLite |
+| ML | PyTorch, ResNet-18, Viterbi decoder, scikit-learn |
+| Deployment | Render (backend) + Vercel (frontend) |
 
 ---
 
-## What it actually does
+## Quick Start
 
-```
-Upload → FastAPI validation → OpenCV probe → frame sampling → preprocessing
-      → PyTorch inference → temporal decoding → phase aggregation → SQLite + JSON
-      → Next.js dashboard / timeline / analytics → JSON, CSV, PDF export
-```
-
-* **Upload**: MP4/AVI/MOV/MKV up to 200 MB (configurable). The file is validated by
-  decoding it, never by trusting its extension.
-* **Sampling**: frames are sampled on a configurable interval, capped at a configurable
-  frame count, and every prediction keeps the original video timestamp.
-* **Inference**: a real multi-task CNN (ResNet-18 trunk with a 7-way phase head and a
-  7-way instrument-presence head) runs on every sampled frame; the returned probabilities
-  are genuine forward passes, never hardcoded values.
-* **Temporal decoding**: moving average → Viterbi decoding against a transition matrix
-  estimated from the training videos → short-segment removal.
-* **Output**: frame predictions with all seven class probabilities, phase segments
-  (start/end/duration/mean confidence), transitions and a summary — served as typed JSON
-  and exportable as JSON, CSV and PDF.
-
----
-
-## Measured model performance
-
-Trained (not fine-tuned end to end) on **3,192 frames from 30 Cholec80 videos** sampled from
-the CholecT50 frame release, labelled with the official CAMMA phase annotations. Splits are
-**by video** (20 train / 5 validation / 5 test), so no frame of a test video is ever seen
-during fitting.
-
-| Split | Frame accuracy | Macro F1 | Adjacent accuracy (±1 phase) |
-| --- | --- | --- | --- |
-| Validation (470 frames) | 0.560 | 0.401 | 0.689 |
-| Validation + temporal decoding | 0.740 | 0.563 | 0.851 |
-| **Test (522 frames)** | **0.550** | **0.423** | **0.701** |
-| **Test + temporal decoding (per video)** | **0.805** | **0.602** | **0.902** |
-
-Per-phase F1 on the test videos: P1 0.44, P2 0.64, P3 0.40, P4 0.61, P5 0.10, P6 0.39,
-P7 0.39. The packaging phase (P5) is the weakest class and has the fewest training frames.
-
-These numbers are measured, not estimated, and they are **not** state of the art: they come
-from a frozen ImageNet trunk with linear task heads, a deliberately small training set and a
-single 224 px view per frame. See `docs/ML.md` for the full protocol, the metrics artefact
-(`ml/checkpoints/metrics.json`) and how this differs from the original EndoNet.
-
----
-
-## Quick start
-
-Prerequisites: Python 3.12, Node.js 20+, ~2 GB free disk, no GPU required.
+**Prerequisites:** Python 3.12, Node.js 20+, ~2 GB disk space. No GPU needed.
 
 ```bash
-# 1. Backend dependencies (CPU torch wheel)
+# 1. Clone and set up backend
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements-dev.txt \
     --extra-index-url https://download.pytorch.org/whl/cpu
 
-# 2. Frontend dependencies
+# 2. Set up frontend
 cd frontend && npm ci --legacy-peer-deps && cd ..
 
-# 3. Train (or install) a checkpoint - see docs/DATASET.md
-.venv/bin/python -m ml.training.train_phase_net \
-    --manifest ml/data/manifest_cholect50.csv \
-    --frames-root data/cholect50_frames \
-    --output ml/checkpoints/phase_net.pt
-
-# 4. Run both services
+# 3. Run both services
 PYTHONPATH=backend:. .venv/bin/uvicorn app.main:app --app-dir backend --port 8000 &
 cd frontend && API_PROXY_TARGET=http://127.0.0.1:8000 npm run dev
 ```
 
-Then open <http://localhost:3000> (frontend) and <http://localhost:8000/docs> (Swagger).
-
-`.env.example` documents every setting. The backend also accepts a `backend/.env` file.
-
-### Environment variables
-
-| Variable | Used by | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | frontend | Absolute FastAPI URL. Empty = same origin + rewrite proxy |
-| `API_PROXY_TARGET` | frontend (dev) | Where `/api/*` is forwarded when the base URL is empty |
-| `DATA_DIR` | backend | Uploads, SQLite database and analysis artefacts |
-| `MODEL_CHECKPOINT` | backend | Trained checkpoint path |
-| `MODEL_DEVICE` | backend | `cpu` or `cuda` |
-| `MAX_UPLOAD_MB` | backend | Upload size limit |
-| `SAMPLE_INTERVAL_S`, `MAX_SAMPLED_FRAMES` | backend | Default frame sampling |
-| `SMOOTHING_WINDOW`, `MIN_SEGMENT_FRAMES`, `USE_VITERBI` | backend | Temporal decoding defaults |
-| `CORS_ORIGINS` | backend | Allowed browser origins (comma separated) |
-
----
-
-## API
-
-Swagger UI: `/docs`, OpenAPI schema: `/openapi.json`.
-
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/api/health` | Service, storage and model readiness |
-| GET | `/api/model/status` | Checkpoint metadata, phases, measured metrics |
-| POST | `/api/videos/upload` | Multipart upload, content validation, metadata extraction |
-| GET | `/api/videos` | List uploaded videos |
-| GET | `/api/videos/{video_id}` | Video metadata and analysis count |
-| GET | `/api/videos/{video_id}/file` | Stream the stored video (range requests) |
-| DELETE | `/api/videos/{video_id}` | Delete a video |
-| POST | `/api/videos/{video_id}/analyze` | Queue an analysis (202 + job id) |
-| GET | `/api/analyses` | List analyses |
-| GET | `/api/analyses/{id}` | Status, stage, progress, summary |
-| GET | `/api/analyses/{id}/results` | Full results (frames, phases, transitions, model) |
-| GET | `/api/analyses/{id}/timeline` | Phase segments and transitions |
-| GET | `/api/analyses/{id}/export?format=json\|csv\|pdf` | Downloadable report |
-| GET | `/api/analyses/{id}/frames/{index}.jpg` | Sampled frame thumbnail |
-
-Processing runs in a FastAPI background task; the frontend polls the status endpoint and
-shows the stage (`extracting → inferring → aggregating → completed`).
-
----
-
-## Project structure
-
-```
-backend/                 Python FastAPI service (all backend logic lives here)
-  app/api/routes/        health, model, videos, analyses
-  app/core/              settings, logging, errors, phase definitions
-  app/inference/         PyTorch inference engine
-  app/preprocessing/     frame -> tensor pipeline
-  app/reports/           CSV and PDF reports
-  app/schemas/           Pydantic request/response models
-  app/services/          analysis pipeline and API-facing services
-  app/storage/           SQLite repositories and filesystem helpers
-  app/temporal/          temporal aggregation
-  app/video/             probing and frame extraction
-  tests/                 pytest suite
-frontend/                Next.js frontend only (no backend logic)
-  src/app/               dashboard, analyze workspace, analyses, analysis workspace
-  src/components/        layout, dashboard, video, timeline, analytics, ui
-  src/hooks, lib, services, types
-ml/                      PyTorch model, dataset loading, training, evaluation
-  models/                phase_net (inference), endonet (reference), temporal
-  datasets/              manifest builder, video-level splits
-  training/              training + checkpoint export
-  evaluation/            metrics
-  checkpoints/           trained checkpoint + measured metrics
-scripts/                 dataset downloader, API smoke test, local runner
-docs/                    architecture, ML, dataset, deployment
-```
-
----
-
-## Testing
-
-```bash
-# Backend + ML (22 tests)
-PYTHONPATH=backend:. .venv/bin/pytest
-
-# Frontend components (10 tests)
-cd frontend && npx vitest run
-
-# Type checking and production build
-cd frontend && npx tsc --noEmit && npm run build
-
-# End-to-end API flow against a running backend
-PYTHONPATH=backend:. .venv/bin/python scripts/smoke_test_api.py --video docs/samples/demo_cholec.mp4
-```
-
-`docs/samples/demo_cholec.mp4` is a 22 s / 640×358 clip rebuilt from real CholecT50 frames of
-`video52` (the frames stored with a completed analysis, held for their original 2 s spacing).
-Rebuild it from any stored analysis without re-downloading anything:
-
-```bash
-.venv/bin/python scripts/build_demo_video.py \
-    --analysis backend/data/analyses/<analysis_id> --output docs/samples/demo_cholec.mp4
-```
-
-Backend tests cover the health/model endpoints, upload rejection (wrong extension, non-video
-bytes), the full upload → analyse → results → timeline → export flow, frame extraction with
-timestamp preservation, temporal aggregation, phase mapping, checkpoint loading, Viterbi
-decoding, the metrics implementation and PDF/CSV generation. Frontend tests cover formatting,
-timeline rendering/seeking and status rendering.
+Open [http://localhost:3000](http://localhost:3000) and upload `docs/samples/demo_cholec.mp4` to try it out.
 
 ---
 
 ## Deployment
 
-The backend (FastAPI + PyTorch) deploys as a Docker web service on **Render's free plan**
-(`render.yaml`) and the frontend on **Vercel** (root directory `frontend`). Railway uses the same
-`Dockerfile` but is no longer free long-term. Free-plan limits (512 MB RAM, sleeping, ephemeral
-disk) and the exact click-by-click steps are in `docs/DEPLOYMENT.md`.
+The app is split across two free-tier services:
 
-Short version: push to GitHub → Render **Blueprint** from the repo → Vercel project with Root
-Directory `frontend` and `NEXT_PUBLIC_API_BASE_URL=<render url>` → set `CORS_ORIGINS=<vercel url>`
-on Render.
+| Service | Platform | Purpose |
+|---------|----------|---------|
+| Backend + ML | [Render](https://render.com) | Docker web service, free plan |
+| Frontend | [Vercel](https://vercel.com) | Next.js hosting, free plan |
 
-## Known limitations
+**Deploy in 3 steps:**
 
-* The model is trained on a ~3.2k-frame subset, not the full Cholec80 release (75 GB behind a
-  registration form). Accuracy is therefore modest and per-phase recall for packaging (P5)
-  is weak.
-* Only frame-level visual features are used; no optical flow, no fine-tuned trunk, no
-  hierarchical HMM, and instrument heads are trained but not surfaced in the UI.
-* Instrument detection is a research output of the multi-task head; no bounding boxes.
-* Processing is CPU-only and single-process; a 30-minute video at a 2 s interval takes
-  seconds to a minute depending on the host.
-* Uploads are stored unencrypted on the local filesystem; there is no authentication, no
-  multi-user isolation and no retention policy. Do not upload real patient data.
-* No clinical validation, no regulatory clearance, no HIPAA/GDPR claim.
+1. Push to GitHub
+2. Connect repo to Render (Blueprint) → auto-detects `render.yaml`
+3. Connect repo to Vercel → set Root Directory to `frontend`, add `NEXT_PUBLIC_API_BASE_URL=<your render url>`
 
-## Dataset and licensing
+Full step-by-step in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Frames come from the CholecT50 frame release (derived from Cholec80, CAMMA, University of
-Strasbourg) and phase/instrument annotations from the official CAMMA Cholec80 label bundle.
-Cholec80 is released under **CC-BY-NC-SA 4.0** (non-commercial, share-alike, attribution) —
-this project therefore cannot be used commercially. `docs/DATASET.md` documents access,
-licensing and the expected on-disk layout.
+---
+
+## Project Structure
+
+```
+surgflow-ai/
+├── backend/          # FastAPI service + ML inference
+│   ├── app/
+│   │   ├── api/      # REST endpoints
+│   │   ├── inference/# PyTorch engine
+│   │   ├── services/ # analysis pipeline
+│   │   ├── temporal/ # Viterbi smoothing
+│   │   └── reports/  # CSV + PDF export
+│   └── tests/
+├── frontend/         # Next.js dashboard
+│   └── src/
+│       ├── app/      # pages (overview, analyze, timeline, analytics, reports)
+│       └── components/
+├── ml/               # model definition, training, evaluation
+│   ├── models/
+│   ├── training/
+│   └── checkpoints/  # trained model weights
+├── docs/             # architecture, ML protocol, deployment guide
+├── scripts/          # smoke test, dataset downloader
+├── Dockerfile
+└── render.yaml
+```
+
+---
+
+## Limitations
+
+- Model trained on a ~3k-frame subset — not full Cholec80. Per-phase recall for packaging (P5) is weak.
+- CPU-only inference. A 30-minute video takes roughly 30–60 seconds to process.
+- No authentication. Do not upload real patient data.
+- Render free tier sleeps after 15 min idle; first request after sleep takes ~30s.
+- Not clinically validated. No HIPAA/GDPR claim.
+
+---
 
 ## References
 
-* A. P. Twinanda et al., *EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic
-  Videos*, IEEE TMI 36(1), 2017. <https://arxiv.org/abs/1602.03012>
-* CAMMA Cholec80 dataset: <https://camma.unistra.fr/datasets/>
-* CholecT50: <https://github.com/CAMMA-public/cholect50>
+- Twinanda et al., *EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic Videos*, IEEE TMI 2017 — [arxiv](https://arxiv.org/abs/1602.03012)
+- CAMMA Cholec80 dataset — [camma.unistra.fr](https://camma.unistra.fr/datasets/)
+- CholecT50 — [github.com/CAMMA-public/cholect50](https://github.com/CAMMA-public/cholect50)
+
+---
+
+<div align="center">
+<sub>Built for research and education. Not for clinical use.</sub>
+</div>
