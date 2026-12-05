@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Backend runtime data (uploads, SQLite database, analysis artefacts)
+backend/data/
+
+# Model artefacts. The trained checkpoint (42.7 MB) and the frame manifest ARE tracked so a
+# fresh clone / Git-based deployment runs without retraining. Everything else under ml/data
+# (frame caches, downloads) stays out.
+ml/data/frames/
+ml/data/*.cache
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Datasets downloaded by scripts/download_cholec_frames.py
+data/
+/cholect50_frames/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

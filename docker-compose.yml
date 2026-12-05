@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: surgflow-ai-backend:local
+    environment:
+      ENVIRONMENT: production
+      DATA_DIR: /app/backend/data
+      MODEL_CHECKPOINT: /app/ml/checkpoints/phase_net.pt
+      MODEL_DEVICE: cpu
+      MAX_UPLOAD_MB: "200"
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend-data:/app/backend/data
+      - ./ml/checkpoints:/app/ml/checkpoints:ro
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    image: surgflow-ai-frontend:local
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:

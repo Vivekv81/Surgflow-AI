@@ -1,0 +1,6 @@
+# Tests and model training on top of the runtime requirements.
+-r requirements.txt
+pytest==9.0.1
+httpx==0.28.1
+scikit-learn==1.8.0
+pandas==2.3.3

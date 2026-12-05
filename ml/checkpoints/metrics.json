@@ -1,0 +1,715 @@
+{
+  "name": "phase_net_seg8k",
+  "version": "1.0.0",
+  "backbone": "resnet18",
+  "dataset": "CholecSeg8k (17 Cholec80 videos) + CAMMA ch80_labels annotations",
+  "training_status": "trained",
+  "created_at": "2026-12-04T17:38:58+00:00",
+  "sample_count": 3192,
+  "train_frames": 2200,
+  "trained_videos": 20,
+  "split": {
+    "train_videos": [
+      "video01",
+      "video02",
+      "video04",
+      "video05",
+      "video06",
+      "video08",
+      "video10",
+      "video12",
+      "video13",
+      "video14",
+      "video15",
+      "video18",
+      "video22",
+      "video23",
+      "video25",
+      "video26",
+      "video27",
+      "video29",
+      "video31",
+      "video32"
+    ],
+    "val_videos": [
+      "video35",
+      "video36",
+      "video40",
+      "video42",
+      "video43"
+    ],
+    "test_videos": [
+      "video47",
+      "video48",
+      "video49",
+      "video50",
+      "video51"
+    ]
+  },
+  "metrics": {
+    "val": {
+      "frames": 470,
+      "videos": 5,
+      "raw": {
+        "accuracy": 0.5596,
+        "macro_precision": 0.3924,
+        "macro_recall": 0.452,
+        "macro_f1": 0.4014,
+        "weighted_f1": 0.58,
+        "adjacent_accuracy": 0.6894,
+        "support": 470,
+        "per_phase": {
+          "P1": {
+            "precision": 0.4865,
+            "recall": 0.4615,
+            "f1": 0.4737,
+            "support": 39
+          },
+          "P2": {
+            "precision": 0.7593,
+            "recall": 0.5419,
+            "f1": 0.6324,
+            "support": 227
+          },
+          "P3": {
+            "precision": 0.4722,
+            "recall": 0.4474,
+            "f1": 0.4595,
+            "support": 38
+          },
+          "P4": {
+            "precision": 0.596,
+            "recall": 0.6767,
+            "f1": 0.6338,
+            "support": 133
+          },
+          "P5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          },
+          "P6": {
+            "precision": 0.1633,
+            "recall": 0.4,
+            "f1": 0.2319,
+            "support": 20
+          },
+          "P7": {
+            "precision": 0.2692,
+            "recall": 0.6364,
+            "f1": 0.3784,
+            "support": 11
+          }
+        },
+        "confusion_matrix": [
+          [
+            18,
+            3,
+            0,
+            3,
+            3,
+            10,
+            2
+          ],
+          [
+            16,
+            123,
+            14,
+            49,
+            2,
+            17,
+            6
+          ],
+          [
+            0,
+            12,
+            17,
+            4,
+            0,
+            4,
+            1
+          ],
+          [
+            3,
+            21,
+            4,
+            90,
+            1,
+            8,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            4,
+            1,
+            8,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            2,
+            0,
+            7
+          ]
+        ]
+      },
+      "temporal_per_video": {
+        "accuracy": 0.7404,
+        "macro_precision": 0.5527,
+        "macro_recall": 0.5936,
+        "macro_f1": 0.5625,
+        "weighted_f1": 0.7417,
+        "adjacent_accuracy": 0.8511,
+        "support": 470,
+        "per_phase": {
+          "P1": {
+            "precision": 0.4773,
+            "recall": 0.5385,
+            "f1": 0.506,
+            "support": 39
+          },
+          "P2": {
+            "precision": 0.9023,
+            "recall": 0.6916,
+            "f1": 0.783,
+            "support": 227
+          },
+          "P3": {
+            "precision": 0.8333,
+            "recall": 0.6579,
+            "f1": 0.7353,
+            "support": 38
+          },
+          "P4": {
+            "precision": 0.6944,
+            "recall": 0.9398,
+            "f1": 0.7987,
+            "support": 133
+          },
+          "P5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          },
+          "P6": {
+            "precision": 0.4615,
+            "recall": 0.6,
+            "f1": 0.5217,
+            "support": 20
+          },
+          "P7": {
+            "precision": 0.5,
+            "recall": 0.7273,
+            "f1": 0.5926,
+            "support": 11
+          }
+        },
+        "confusion_matrix": [
+          [
+            21,
+            4,
+            0,
+            0,
+            0,
+            11,
+            3
+          ],
+          [
+            23,
+            157,
+            2,
+            44,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            8,
+            25,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            3,
+            125,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            12,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            8
+          ]
+        ]
+      }
+    },
+    "test": {
+      "frames": 522,
+      "videos": 5,
+      "raw": {
+        "accuracy": 0.5498,
+        "macro_precision": 0.4272,
+        "macro_recall": 0.4454,
+        "macro_f1": 0.4227,
+        "weighted_f1": 0.559,
+        "adjacent_accuracy": 0.7011,
+        "support": 522,
+        "per_phase": {
+          "P1": {
+            "precision": 0.3778,
+            "recall": 0.5152,
+            "f1": 0.4359,
+            "support": 33
+          },
+          "P2": {
+            "precision": 0.6324,
+            "recall": 0.645,
+            "f1": 0.6386,
+            "support": 200
+          },
+          "P3": {
+            "precision": 0.425,
+            "recall": 0.3778,
+            "f1": 0.4,
+            "support": 45
+          },
+          "P4": {
+            "precision": 0.6861,
+            "recall": 0.5562,
+            "f1": 0.6144,
+            "support": 169
+          },
+          "P5": {
+            "precision": 0.0588,
+            "recall": 0.25,
+            "f1": 0.0952,
+            "support": 4
+          },
+          "P6": {
+            "precision": 0.3438,
+            "recall": 0.44,
+            "f1": 0.386,
+            "support": 50
+          },
+          "P7": {
+            "precision": 0.4667,
+            "recall": 0.3333,
+            "f1": 0.3889,
+            "support": 21
+          }
+        },
+        "confusion_matrix": [
+          [
+            17,
+            8,
+            0,
+            0,
+            2,
+            4,
+            2
+          ],
+          [
+            12,
+            129,
+            15,
+            28,
+            1,
+            14,
+            1
+          ],
+          [
+            0,
+            15,
+            17,
+            6,
+            0,
+            6,
+            1
+          ],
+          [
+            6,
+            41,
+            6,
+            94,
+            6,
+            13,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            3,
+            0
+          ],
+          [
+            3,
+            11,
+            1,
+            7,
+            5,
+            22,
+            1
+          ],
+          [
+            7,
+            0,
+            1,
+            2,
+            2,
+            2,
+            7
+          ]
+        ]
+      },
+      "temporal_per_video": {
+        "accuracy": 0.8046,
+        "macro_precision": 0.6685,
+        "macro_recall": 0.5755,
+        "macro_f1": 0.6021,
+        "weighted_f1": 0.7971,
+        "adjacent_accuracy": 0.9023,
+        "support": 522,
+        "per_phase": {
+          "P1": {
+            "precision": 0.6,
+            "recall": 0.6364,
+            "f1": 0.6176,
+            "support": 33
+          },
+          "P2": {
+            "precision": 0.7729,
+            "recall": 0.97,
+            "f1": 0.8603,
+            "support": 200
+          },
+          "P3": {
+            "precision": 0.8696,
+            "recall": 0.4444,
+            "f1": 0.5882,
+            "support": 45
+          },
+          "P4": {
+            "precision": 0.9452,
+            "recall": 0.8166,
+            "f1": 0.8762,
+            "support": 169
+          },
+          "P5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4
+          },
+          "P6": {
+            "precision": 0.7647,
+            "recall": 0.78,
+            "f1": 0.7723,
+            "support": 50
+          },
+          "P7": {
+            "precision": 0.7273,
+            "recall": 0.381,
+            "f1": 0.5,
+            "support": 21
+          }
+        },
+        "confusion_matrix": [
+          [
+            21,
+            12,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            194,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            20,
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            4,
+            21,
+            2,
+            138,
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            2,
+            5,
+            39,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            6,
+            0,
+            2,
+            8
+          ]
+        ]
+      }
+    },
+    "test_segment_filtered": {
+      "accuracy": 0.6398,
+      "macro_precision": 0.5671,
+      "macro_recall": 0.4478,
+      "macro_f1": 0.4678,
+      "weighted_f1": 0.6409,
+      "adjacent_accuracy": 0.7874,
+      "support": 522,
+      "per_phase": {
+        "P1": {
+          "precision": 0.5882,
+          "recall": 0.6061,
+          "f1": 0.597,
+          "support": 33
+        },
+        "P2": {
+          "precision": 0.6378,
+          "recall": 0.81,
+          "f1": 0.7137,
+          "support": 200
+        },
+        "P3": {
+          "precision": 0.4412,
+          "recall": 0.3333,
+          "f1": 0.3797,
+          "support": 45
+        },
+        "P4": {
+          "precision": 0.876,
+          "recall": 0.6272,
+          "f1": 0.731,
+          "support": 169
+        },
+        "P5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        "P6": {
+          "precision": 0.4262,
+          "recall": 0.52,
+          "f1": 0.4685,
+          "support": 50
+        },
+        "P7": {
+          "precision": 1.0,
+          "recall": 0.2381,
+          "f1": 0.3846,
+          "support": 21
+        }
+      },
+      "confusion_matrix": [
+        [
+          20,
+          10,
+          0,
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          8,
+          162,
+          14,
+          9,
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          25,
+          15,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          0,
+          39,
+          5,
+          106,
+          2,
+          17,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          3,
+          13,
+          0,
+          0,
+          8,
+          26,
+          0
+        ],
+        [
+          3,
+          5,
+          0,
+          4,
+          3,
+          1,
+          5
+        ]
+      ]
+    }
+  },
+  "transition_matrix": [
+    [
+      0.8305,
+      0.1271,
+      0.0085,
+      0.0085,
+      0.0085,
+      0.0085,
+      0.0085
+    ],
+    [
+      0.0011,
+      0.9713,
+      0.0232,
+      0.0011,
+      0.0011,
+      0.0011,
+      0.0011
+    ],
+    [
+      0.0046,
+      0.0046,
+      0.8796,
+      0.0972,
+      0.0046,
+      0.0046,
+      0.0046
+    ],
+    [
+      0.0016,
+      0.0016,
+      0.0016,
+      0.9591,
+      0.0016,
+      0.0016,
+      0.0331
+    ],
+    [
+      0.0172,
+      0.0172,
+      0.0172,
+      0.0172,
+      0.8621,
+      0.0517,
+      0.0172
+    ],
+    [
+      0.0058,
+      0.0058,
+      0.0058,
+      0.0058,
+      0.0351,
+      0.9357,
+      0.0058
+    ],
+    [
+      0.0081,
+      0.0081,
+      0.0081,
+      0.0081,
+      0.0323,
+      0.129,
+      0.8065
+    ]
+  ],
+  "notes": "EndoNet-inspired multi-task network (ResNet-18 trunk, phase + instrument heads) trained on a public subset of Cholec80 frames. Research use only, not clinical grade."
+}

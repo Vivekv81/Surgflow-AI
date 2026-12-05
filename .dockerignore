@@ -1,0 +1,16 @@
+.venv
+**/__pycache__
+**/*.pyc
+.git
+.pytest_cache
+node_modules
+frontend
+docs
+scripts
+backend/data
+backend/tests
+ml/data
+ml/training
+ml/datasets
+ml/evaluation
+*.md

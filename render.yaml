@@ -1,0 +1,31 @@
+# Render blueprint: the FastAPI backend only (Docker, CPU inference, FREE plan).
+# The Next.js frontend is deployed on Vercel - see docs/DEPLOYMENT.md.
+#
+# Deploy: Render dashboard -> New + -> Blueprint -> select this repository.
+services:
+  - type: web
+    name: surgflow-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: MODEL_DEVICE
+        value: cpu
+      # The free plan has 512 MB RAM: keep uploads, batches and frame counts small.
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: INFERENCE_BATCH_SIZE
+        value: "4"
+      - key: MAX_SAMPLED_FRAMES
+        value: "120"
+      # Your Vercel production URL, e.g. https://surgflow-ai.vercel.app (set after the first Vercel deploy).
+      - key: CORS_ORIGINS
+        sync: false
+      # Lets Vercel preview deployments call the API too.
+      - key: CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
